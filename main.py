@@ -1,3 +1,4 @@
+import argparse
 import random
 from datetime import datetime
 
@@ -30,7 +31,20 @@ from utils.neon_client import NeonEventClient, NullNeonClient, save_neon_event_l
 from utils.screen_utils import get_subject_info
 
 
-def main():
+def parse_args(argv=None):
+    parser = argparse.ArgumentParser(description="Drama video time perception experiment")
+    parser.add_argument(
+        "--mode",
+        choices=cfg.TASK_MODES,
+        default=cfg.TASK_MODE,
+        help=f"Task mode (default: {cfg.TASK_MODE})",
+    )
+    return parser.parse_args(argv)
+
+
+def main(task_mode=cfg.TASK_MODE):
+    print(f"[main] TASK_MODE={task_mode}, TEST_MODE={cfg.TEST_MODE}")
+
     subject_info = get_subject_info()
     SUBJECT_ID   = subject_info["subject_id"]
     SESSION_ID   = subject_info["session"]
@@ -167,4 +181,5 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    args = parse_args()
+    main(task_mode=args.mode)

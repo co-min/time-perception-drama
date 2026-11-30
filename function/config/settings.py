@@ -11,6 +11,13 @@ STIMULUS_DIR = ROOT_DIR / "stimuli" / ("test_video" if TEST_MODE else "video")
 AUDIO_DIR    = ROOT_DIR / "stimuli" / ("test_audio" if TEST_MODE else "audio")
 DATA_DIR     = ROOT_DIR / "data"
 
+# ─── Task Mode ───────────────────────────────────────────────────────────────
+# TEST_MODE(자극 폴더 선택)와 독립적. 실행 시 `python main.py --mode ...`로 override.
+#   time_only     : 기존 시간 지각 과제 (Short/Long 응답만)
+#   time_boundary : 시간 지각 과제 + 영상 시청 중 이야기 전환(boundary) 키 응답
+TASK_MODES = ("time_only", "time_boundary")
+TASK_MODE  = "time_only"  # default
+
 # ─── Window ──────────────────────────────────────────────────────────────────
 WINDOW_SIZE      = (1920, 1080)   # TODO: adjust to your display
 WINDOW_UNITS     = "pix"
