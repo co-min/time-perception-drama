@@ -6,7 +6,7 @@ from psychopy import prefs
 
 # ─── Paths ───────────────────────────────────────────────────────────────────
 ROOT_DIR     = Path(__file__).resolve().parents[2]
-TEST_MODE    = True  # True: stimuli/test_video, stimuli/test_audio 사용
+TEST_MODE    = False  # True: stimuli/test_video, stimuli/test_audio 사용
 STIMULUS_DIR = ROOT_DIR / "stimuli" / ("test_video" if TEST_MODE else "video")
 AUDIO_DIR    = ROOT_DIR / "stimuli" / ("test_audio" if TEST_MODE else "audio")
 DATA_DIR     = ROOT_DIR / "data"
@@ -16,12 +16,12 @@ DATA_DIR     = ROOT_DIR / "data"
 #   time_only     : 기존 시간 지각 과제 (Short/Long 응답만)
 #   time_boundary : 시간 지각 과제 + 영상 시청 중 이야기 전환(boundary) 키 응답
 TASK_MODES = ("time_only", "time_boundary")
-TASK_MODE  = "time_only"  # default
+TASK_MODE  = "time_boundary"  # default
 
 # ─── Window ──────────────────────────────────────────────────────────────────
 WINDOW_SIZE      = (1920, 1080)   # TODO: adjust to your display
 WINDOW_UNITS     = "pix"
-WINDOW_FULLSCR   = False  # Set True for actual experiment
+WINDOW_FULLSCR   = True  # Set True for actual experiment
 BACKGROUND_COLOR = "black"      
 MONITOR_NAME     = "testMonitor"  # TODO: calibrate your monitor
 SCREEN_NUMBER = 0
