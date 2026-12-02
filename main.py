@@ -110,7 +110,7 @@ def main(task_mode=cfg.TASK_MODE):
     )
 
     try:
-        run_instruction(win, keyboard,text=cfg.INSTRUCTION_TEXT)
+        run_instruction(win, keyboard, text=cfg.INSTRUCTION_TEXTS[task_mode])
 
         exp_clock = core.Clock()
 

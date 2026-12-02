@@ -2,7 +2,7 @@ from psychopy import visual, core
 
 from function.config.settings import (
     TEXT_COLOR, RESPONSE_TEXT_HEIGHT, QUIT_KEY, START_KEY,
-    INSTRUCTION_TEXT, FONT, INSTRUCTION_WRAP_WIDTH,
+    FONT, INSTRUCTION_WRAP_WIDTH,
 )
 
 

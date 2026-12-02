@@ -79,7 +79,7 @@ START_KEY = "s"
 
 INSTRUCTION_WRAP_WIDTH = 1200  # px; keeps long lines from wrapping against the window edge
 
-INSTRUCTION_TEXT = (
+INSTRUCTION_TEXT_TIME_ONLY = (
     "이제부터 영상을 시청하게 됩니다.\n\n"
     "각 영상이 끝난 후, "
     "영상이 30초보다 길게 또는 짧게 느껴졌는지 생각해보세요.\n\n"
@@ -87,6 +87,23 @@ INSTRUCTION_TEXT = (
     "스페이스바를 눌러 선택을 확정해 주세요.\n\n"
     "준비가 되었다면 s를 눌러 시작해 주세요."
 )
+
+# BOUNDARY_KEY를 바꾸면 아래 문구의 "↓"도 함께 수정할 것.
+INSTRUCTION_TEXT_TIME_BOUNDARY = (
+    "이제부터 영상을 시청하게 됩니다.\n\n"
+    "영상을 보는 동안 이야기가 전환되었다고 느낄 때마다\n"
+    "↓ 방향키를 눌러 주세요. 여러 번 눌러도 됩니다.\n\n"
+    "각 영상이 끝난 후, "
+    "영상이 30초보다 길게 또는 짧게 느껴졌는지 생각해보세요.\n\n"
+    "← 와 → 방향키를 눌러 응답을 선택하고,\n"
+    "스페이스바를 눌러 선택을 확정해 주세요.\n\n"
+    "준비가 되었다면 s를 눌러 시작해 주세요."
+)
+
+INSTRUCTION_TEXTS = {
+    "time_only":     INSTRUCTION_TEXT_TIME_ONLY,
+    "time_boundary": INSTRUCTION_TEXT_TIME_BOUNDARY,
+}
 
 BREAK_TEXT = (
     "잠시 휴식을 취할 수 있습니다.\n\n"
