@@ -15,8 +15,11 @@ from function.io.path_builder import build_anchor_frame_dir, get_session_dir
 from function.io.timing_diagnostics import save_timing_diagnostics
 from function.io.session_saver import save_session_info
 from function.io.trial_saver import append_trial_row
+from function.io.boundary_saver import append_boundary_events, summarize_boundary_presses
 from function.phases.anchoring import run_anchor
-from function.phases.data_loader import load_video_paths, validate_audio_paths
+from function.phases.data_loader import (
+    get_stimulus_id, load_video_paths, validate_audio_paths, validate_stimulus_ids,
+)
 from function.phases.phase import run_trial
 from function.phases.run_fixation import run_fixation
 from function.phases.run_instruction import run_instruction
@@ -51,7 +54,8 @@ def main(task_mode=cfg.TASK_MODE):
 
     session_dir = get_session_dir(SUBJECT_ID, SESSION_ID)
     existing_outputs = [
-        p for p in ("trials.csv", "session_info.json", "event_log.csv", "neon_event_log.csv")
+        p for p in ("trials.csv", "session_info.json", "event_log.csv", "neon_event_log.csv",
+                    "boundary_events.csv")
         if (session_dir / p).exists()
     ]
     if existing_outputs:
@@ -87,6 +91,7 @@ def main(task_mode=cfg.TASK_MODE):
 
 
     validate_audio_paths(video_paths)
+    validate_stimulus_ids(video_paths)
     n_videos       = len(video_paths)
     results = []
 
@@ -100,6 +105,8 @@ def main(task_mode=cfg.TASK_MODE):
         iti_duration=cfg.ITI_DURATION,
         max_response_time=cfg.MAX_RESPONSE_TIME,
         use_neon=cfg.USE_NEON,
+        task_mode=task_mode,
+        boundary_response_key=cfg.BOUNDARY_KEY if task_mode == "time_boundary" else None,
     )
 
     try:
@@ -133,7 +140,8 @@ def main(task_mode=cfg.TASK_MODE):
                     anchor_dir = build_anchor_frame_dir(session_dir, anchor_count)
                     save_frame_log(get_rows(anchor_rec.frame_log), anchor_dir)
 
-            response, rt = run_trial(
+            stimulus_id = get_stimulus_id(video_path)
+            response, rt, boundary_presses = run_trial(
                 win=win,
                 keyboard=keyboard,
                 video_path=video_path,
@@ -143,19 +151,30 @@ def main(task_mode=cfg.TASK_MODE):
                 event_log=event_log,
                 exp_clock=exp_clock,
                 session_dir=session_dir,
+                boundary_key=cfg.BOUNDARY_KEY if task_mode == "time_boundary" else None,
+                stimulus_id=stimulus_id,
             )
+
+            # None = not measured (time_only); [] = measured, no presses.
+            boundary_count, boundary_reported = summarize_boundary_presses(boundary_presses)
 
             rel_parts = video_path.relative_to(cfg.STIMULUS_DIR).parts
             trial_row = {
-                "trial":         trial_num,
-                "video":         video_path.name,
-                "type":          rel_parts[0],
-                "theme":         rel_parts[1],
-                "response":      response,
-                "rt":            rt,
+                "trial":             trial_num,
+                "video":             video_path.name,
+                "type":              rel_parts[0],
+                "theme":             rel_parts[1],
+                "response":          response,
+                "rt":                rt,
+                "stimulus_id":       stimulus_id,
+                "task_mode":         task_mode,
+                "boundary_count":    boundary_count,
+                "boundary_reported": boundary_reported,
             }
             results.append(trial_row)
             append_trial_row(trial_row, session_dir)
+            if task_mode == "time_boundary" and boundary_presses is not None:
+                append_boundary_events(boundary_presses, session_dir)
             print(f"  → response: {response}, rt: {rt}")
 
             if trial_num < n_videos:

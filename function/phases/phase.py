@@ -10,7 +10,8 @@ from utils.inter_trial import run_gaussian_iti
 
 
 def run_trial(win, keyboard, video_path, *, lj_handle=None, neon=None, trial_i=1,
-            event_log=None, exp_clock=None, session_dir=None):
+            event_log=None, exp_clock=None, session_dir=None,
+            boundary_key=None, stimulus_id=""):
     rec = FrameRecorder(
         make_frame_log(phase="iti", trial_id=trial_i, stim_pair_id=""),
         exp_clock,
@@ -31,8 +32,9 @@ def run_trial(win, keyboard, video_path, *, lj_handle=None, neon=None, trial_i=1
     run_trial_number(win, trial_i, rec, event_log=event_log)
 
     rec.start_segment(phase="video")
-    play_video(win, video_path, rec, lj_handle=lj_handle, neon=neon, trial_i=trial_i,
-            event_log=event_log)
+    boundary_presses = play_video(win, video_path, rec, lj_handle=lj_handle, neon=neon,
+                                  trial_i=trial_i, event_log=event_log,
+                                  boundary_key=boundary_key, stimulus_id=stimulus_id)
 
     rec.start_segment(phase="fixation")
     run_fixation(win, keyboard, rec, trial_i=trial_i, event_log=event_log)
@@ -53,4 +55,4 @@ def run_trial(win, keyboard, video_path, *, lj_handle=None, neon=None, trial_i=1
         trial_dir = build_trial_frame_dir(session_dir, trial_i)
         save_frame_log(get_rows(rec.frame_log), trial_dir)
 
-    return response, rt
+    return response, rt, boundary_presses

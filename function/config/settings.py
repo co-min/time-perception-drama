@@ -55,6 +55,9 @@ LONG_KEY = "right"
 CONFIRM_KEY = "space"
 QUIT_KEY = "escape"
 PAUSE_KEY = "p"
+# time_boundary 모드에서 영상 시청 중 이야기 전환(boundary)을 보고하는 키.
+# CONFIRM_KEY(space)와 분리하여 영상 중 누른 키가 응답 확정으로 이어질 여지를 없앰.
+BOUNDARY_KEY = "down"
 
 RESPONSE_QUESTION = "이 영상의 길이는 30초와 비교했을 때 어땠나요?"
 RESPONSE_TEXT_HEIGHT = 40

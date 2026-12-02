@@ -12,6 +12,7 @@ data/
       session_info.json
       event_log.csv
       neon_event_log.csv
+      boundary_events.csv   (time_boundary mode only)
       trial_{n}/
         frame_log.csv
 """
