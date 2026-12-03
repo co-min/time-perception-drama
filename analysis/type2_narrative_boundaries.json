@@ -1,0 +1,885 @@
+{
+  "time_unit": "seconds",
+  "time_reference": "stimulus_onset",
+  "stimulus_type": 2,
+  "stimuli": [
+    {
+      "stimulus_id": "space_type2_01",
+      "filename": "26.03s_type2_s1_01.mp4",
+      "section": "s1",
+      "label": "s1-01",
+      "candidate": 1,
+      "total_duration_sec": 26.0492,
+      "total_frames": 779,
+      "boundary_sec": 12.012,
+      "boundary_frame_index": 359,
+      "boundary_frame_pts": 12.0352,
+      "clip_a": {
+        "file": "space_12.0s_type2_s1-01A.mp4",
+        "onset_sec": 0.0,
+        "offset_sec": 12.012,
+        "duration_sec": 12.012
+      },
+      "clip_b": {
+        "file": "space_14.0s_type2_s1-01B.mp4",
+        "onset_sec": 12.012,
+        "offset_sec": 26.0492,
+        "duration_sec": 14.0372
+      },
+      "normalized": false,
+      "qc_status": "REVIEW",
+      "theme": "space",
+      "duration_bin": "23-26",
+      "boundary_source": "provided_video_metadata"
+    },
+    {
+      "stimulus_id": "space_type2_02",
+      "filename": "26.03s_type2_s1_02.mp4",
+      "section": "s1",
+      "label": "s1-02",
+      "candidate": 2,
+      "total_duration_sec": 26.0492,
+      "total_frames": 779,
+      "boundary_sec": 12.012,
+      "boundary_frame_index": 359,
+      "boundary_frame_pts": 12.0352,
+      "clip_a": {
+        "file": "space_12.0s_type2_s1-02A.mp4",
+        "onset_sec": 0.0,
+        "offset_sec": 12.012,
+        "duration_sec": 12.012
+      },
+      "clip_b": {
+        "file": "space_14.0s_type2_s1-02B.mp4",
+        "onset_sec": 12.012,
+        "offset_sec": 26.0492,
+        "duration_sec": 14.0372
+      },
+      "normalized": false,
+      "qc_status": "REVIEW",
+      "theme": "space",
+      "duration_bin": "23-26",
+      "boundary_source": "provided_video_metadata"
+    },
+    {
+      "stimulus_id": "space_type2_03",
+      "filename": "29.03s_type2_s2_01.mp4",
+      "section": "s2",
+      "label": "s2-01",
+      "candidate": 1,
+      "total_duration_sec": 29.0522,
+      "total_frames": 869,
+      "boundary_sec": 12.012,
+      "boundary_frame_index": 360,
+      "boundary_frame_pts": 12.0686,
+      "clip_a": {
+        "file": "space_12.0s_type2_s2-01A.mp4",
+        "onset_sec": 0.0,
+        "offset_sec": 12.012,
+        "duration_sec": 12.012
+      },
+      "clip_b": {
+        "file": "space_17.0s_type2_s2-01B.mp4",
+        "onset_sec": 12.012,
+        "offset_sec": 29.0522,
+        "duration_sec": 17.0402
+      },
+      "normalized": false,
+      "qc_status": "REVIEW",
+      "theme": "space",
+      "duration_bin": "26-29",
+      "boundary_source": "provided_video_metadata"
+    },
+    {
+      "stimulus_id": "space_type2_04",
+      "filename": "28.03s_type2_s2_02.mp4",
+      "section": "s2",
+      "label": "s2-02",
+      "candidate": 2,
+      "total_duration_sec": 28.0512,
+      "total_frames": 840,
+      "boundary_sec": 14.014,
+      "boundary_frame_index": 420,
+      "boundary_frame_pts": 14.0372,
+      "clip_a": {
+        "file": "space_14.0s_type2_s2-02A.mp4",
+        "onset_sec": 0.0,
+        "offset_sec": 14.014,
+        "duration_sec": 14.014
+      },
+      "clip_b": {
+        "file": "space_14.0s_type2_s2-02B.mp4",
+        "onset_sec": 14.014,
+        "offset_sec": 28.0512,
+        "duration_sec": 14.0372
+      },
+      "normalized": false,
+      "qc_status": "REVIEW",
+      "theme": "space",
+      "duration_bin": "26-29",
+      "boundary_source": "provided_video_metadata"
+    },
+    {
+      "stimulus_id": "space_type2_05",
+      "filename": "31.03s_type2_s3_01.mp4",
+      "section": "s3",
+      "label": "s3-01",
+      "candidate": 1,
+      "total_duration_sec": 31.0542,
+      "total_frames": 928,
+      "boundary_sec": 19.019,
+      "boundary_frame_index": 569,
+      "boundary_frame_pts": 19.0756,
+      "clip_a": {
+        "file": "space_19.0s_type2_s3-01A.mp4",
+        "onset_sec": 0.0,
+        "offset_sec": 19.019,
+        "duration_sec": 19.019
+      },
+      "clip_b": {
+        "file": "space_12.0s_type2_s3-01B.mp4",
+        "onset_sec": 19.019,
+        "offset_sec": 31.0542,
+        "duration_sec": 12.0352
+      },
+      "normalized": false,
+      "qc_status": "REVIEW",
+      "theme": "space",
+      "duration_bin": "29-32",
+      "boundary_source": "provided_video_metadata"
+    },
+    {
+      "stimulus_id": "space_type2_06",
+      "filename": "31.03s_type2_s3_02.mp4",
+      "section": "s3",
+      "label": "s3-02",
+      "candidate": 2,
+      "total_duration_sec": 31.0542,
+      "total_frames": 928,
+      "boundary_sec": 15.015,
+      "boundary_frame_index": 449,
+      "boundary_frame_pts": 15.0716,
+      "clip_a": {
+        "file": "space_15.0s_type2_s3-02A.mp4",
+        "onset_sec": 0.0,
+        "offset_sec": 15.015,
+        "duration_sec": 15.015
+      },
+      "clip_b": {
+        "file": "space_16.0s_type2_s3-02B.mp4",
+        "onset_sec": 15.015,
+        "offset_sec": 31.0542,
+        "duration_sec": 16.0392
+      },
+      "normalized": false,
+      "qc_status": "REVIEW",
+      "theme": "space",
+      "duration_bin": "29-32",
+      "boundary_source": "provided_video_metadata"
+    },
+    {
+      "stimulus_id": "space_type2_07",
+      "filename": "35.03s_type2_s4_01.mp4",
+      "section": "s4",
+      "label": "s4-01",
+      "candidate": 1,
+      "total_duration_sec": 35.0582,
+      "total_frames": 1049,
+      "boundary_sec": 20.02,
+      "boundary_frame_index": 600,
+      "boundary_frame_pts": 20.0766,
+      "clip_a": {
+        "file": "space_20.0s_type2_s4-01A.mp4",
+        "onset_sec": 0.0,
+        "offset_sec": 20.02,
+        "duration_sec": 20.02
+      },
+      "clip_b": {
+        "file": "space_15.0s_type2_s4-01B.mp4",
+        "onset_sec": 20.02,
+        "offset_sec": 35.0582,
+        "duration_sec": 15.0382
+      },
+      "normalized": false,
+      "qc_status": "REVIEW",
+      "theme": "space",
+      "duration_bin": "32-35",
+      "boundary_source": "provided_video_metadata"
+    },
+    {
+      "stimulus_id": "space_type2_08",
+      "filename": "34.03s_type2_s4_02.mp4",
+      "section": "s4",
+      "label": "s4-02",
+      "candidate": 2,
+      "total_duration_sec": 34.0572,
+      "total_frames": 1020,
+      "boundary_sec": 20.02,
+      "boundary_frame_index": 600,
+      "boundary_frame_pts": 20.0432,
+      "clip_a": {
+        "file": "space_20.0s_type2_s4-02A.mp4",
+        "onset_sec": 0.0,
+        "offset_sec": 20.02,
+        "duration_sec": 20.02
+      },
+      "clip_b": {
+        "file": "space_14.0s_type2_s4-02B.mp4",
+        "onset_sec": 20.02,
+        "offset_sec": 34.0572,
+        "duration_sec": 14.0372
+      },
+      "normalized": false,
+      "qc_status": "REVIEW",
+      "theme": "space",
+      "duration_bin": "32-35",
+      "boundary_source": "provided_video_metadata"
+    },
+    {
+      "stimulus_id": "space_type2_09",
+      "filename": "37.04s_type2_s5_01.mp4",
+      "section": "s5",
+      "label": "s5-01",
+      "candidate": 1,
+      "total_duration_sec": 37.0602,
+      "total_frames": 1108,
+      "boundary_sec": 22.022,
+      "boundary_frame_index": 659,
+      "boundary_frame_pts": 22.0786,
+      "clip_a": {
+        "file": "space_22.0s_type2_s5-01A.mp4",
+        "onset_sec": 0.0,
+        "offset_sec": 22.022,
+        "duration_sec": 22.022
+      },
+      "clip_b": {
+        "file": "space_15.0s_type2_s5-01B.mp4",
+        "onset_sec": 22.022,
+        "offset_sec": 37.0602,
+        "duration_sec": 15.0382
+      },
+      "normalized": false,
+      "qc_status": "REVIEW",
+      "theme": "space",
+      "duration_bin": "35-38",
+      "boundary_source": "provided_video_metadata"
+    },
+    {
+      "stimulus_id": "space_type2_10",
+      "filename": "37.04s_type2_s5_02.mp4",
+      "section": "s5",
+      "label": "s5-02",
+      "candidate": 2,
+      "total_duration_sec": 37.0602,
+      "total_frames": 1109,
+      "boundary_sec": 21.021,
+      "boundary_frame_index": 629,
+      "boundary_frame_pts": 21.0442,
+      "clip_a": {
+        "file": "space_21.0s_type2_s5-02A.mp4",
+        "onset_sec": 0.0,
+        "offset_sec": 21.021,
+        "duration_sec": 21.021
+      },
+      "clip_b": {
+        "file": "space_16.0s_type2_s5-02B.mp4",
+        "onset_sec": 21.021,
+        "offset_sec": 37.0602,
+        "duration_sec": 16.0392
+      },
+      "normalized": false,
+      "qc_status": "REVIEW",
+      "theme": "space",
+      "duration_bin": "35-38",
+      "boundary_source": "provided_video_metadata"
+    },
+    {
+      "stimulus_id": "wildlife_type2_01",
+      "filename": "24.44s_type2_s1_01.mp4",
+      "section": "s1",
+      "label": "s1-01",
+      "candidate": 1,
+      "total_duration_sec": 24.4643,
+      "total_frames": 1465,
+      "boundary_sec": 13.4301,
+      "boundary_frame_index": 805,
+      "boundary_frame_pts": 13.4533,
+      "clip_a": {
+        "file": "wildlife_13.43s_type2_s1-01A.mp4",
+        "onset_sec": 0.0,
+        "offset_sec": 13.4301,
+        "duration_sec": 13.4301
+      },
+      "clip_b": {
+        "file": "wildlife_11.0s_type2_s1-01B.mp4",
+        "onset_sec": 13.4301,
+        "offset_sec": 24.4643,
+        "duration_sec": 11.0342
+      },
+      "normalized": false,
+      "qc_status": "",
+      "theme": "wildlife",
+      "duration_bin": "23-26",
+      "boundary_source": "provided_video_metadata"
+    },
+    {
+      "stimulus_id": "wildlife_type2_02",
+      "filename": "24.02s_type2_s1_02.mp4",
+      "section": "s1",
+      "label": "s1-02",
+      "candidate": 2,
+      "total_duration_sec": 24.0472,
+      "total_frames": 1439,
+      "boundary_sec": 13.013,
+      "boundary_frame_index": 780,
+      "boundary_frame_pts": 13.0529,
+      "clip_a": {
+        "file": "wildlife_13.01s_type2_s1-02A.mp4",
+        "onset_sec": 0.0,
+        "offset_sec": 13.013,
+        "duration_sec": 13.013
+      },
+      "clip_b": {
+        "file": "wildlife_11.0s_type2_s1-02B.mp4",
+        "onset_sec": 13.013,
+        "offset_sec": 24.0472,
+        "duration_sec": 11.0342
+      },
+      "normalized": false,
+      "qc_status": "",
+      "theme": "wildlife",
+      "duration_bin": "23-26",
+      "boundary_source": "provided_video_metadata"
+    },
+    {
+      "stimulus_id": "wildlife_type2_03",
+      "filename": "27.63s_type2_s2_01.mp4",
+      "section": "s2",
+      "label": "s2-01",
+      "candidate": 1,
+      "total_duration_sec": 27.6508,
+      "total_frames": 1656,
+      "boundary_sec": 12.6126,
+      "boundary_frame_index": 756,
+      "boundary_frame_pts": 12.6358,
+      "clip_a": {
+        "file": "wildlife_12.60s_type2_s2-01A.mp4",
+        "onset_sec": 0.0,
+        "offset_sec": 12.6126,
+        "duration_sec": 12.6126
+      },
+      "clip_b": {
+        "file": "wildlife_15.0s_type2_s2-01B.mp4",
+        "onset_sec": 12.6126,
+        "offset_sec": 27.6508,
+        "duration_sec": 15.0382
+      },
+      "normalized": false,
+      "qc_status": "",
+      "theme": "wildlife",
+      "duration_bin": "26-29",
+      "boundary_source": "provided_video_metadata"
+    },
+    {
+      "stimulus_id": "wildlife_type2_04",
+      "filename": "27.53s_type2_s2_02.mp4",
+      "section": "s2",
+      "label": "s2-02",
+      "candidate": 2,
+      "total_duration_sec": 27.5507,
+      "total_frames": 1649,
+      "boundary_sec": 14.014,
+      "boundary_frame_index": 839,
+      "boundary_frame_pts": 14.0372,
+      "clip_a": {
+        "file": "wildlife_14.0s_type2_s2-02A.mp4",
+        "onset_sec": 0.0,
+        "offset_sec": 14.014,
+        "duration_sec": 14.014
+      },
+      "clip_b": {
+        "file": "wildlife_13.51s_type2_s2-02B.mp4",
+        "onset_sec": 14.014,
+        "offset_sec": 27.5507,
+        "duration_sec": 13.5367
+      },
+      "normalized": false,
+      "qc_status": "",
+      "theme": "wildlife",
+      "duration_bin": "26-29",
+      "boundary_source": "provided_video_metadata"
+    },
+    {
+      "stimulus_id": "wildlife_type2_05",
+      "filename": "30.03s_type2_s3_01.mp4",
+      "section": "s3",
+      "label": "s3-01",
+      "candidate": 1,
+      "total_duration_sec": 30.0532,
+      "total_frames": 1799,
+      "boundary_sec": 16.016,
+      "boundary_frame_index": 959,
+      "boundary_frame_pts": 16.0392,
+      "clip_a": {
+        "file": "wildlife_16.0s_type2_s3-01A.mp4",
+        "onset_sec": 0.0,
+        "offset_sec": 16.016,
+        "duration_sec": 16.016
+      },
+      "clip_b": {
+        "file": "wildlife_14.0s_type2_s3-01B.mp4",
+        "onset_sec": 16.016,
+        "offset_sec": 30.0532,
+        "duration_sec": 14.0372
+      },
+      "normalized": false,
+      "qc_status": "REVIEW",
+      "theme": "wildlife",
+      "duration_bin": "29-32",
+      "boundary_source": "provided_video_metadata"
+    },
+    {
+      "stimulus_id": "wildlife_type2_06",
+      "filename": "29.01s_type2_s3_02.mp4",
+      "section": "s3",
+      "label": "s3-02",
+      "candidate": 2,
+      "total_duration_sec": 29.0355,
+      "total_frames": 1738,
+      "boundary_sec": 12.012,
+      "boundary_frame_index": 720,
+      "boundary_frame_pts": 12.0519,
+      "clip_a": {
+        "file": "wildlife_12.0s_type2_s3-02A.mp4",
+        "onset_sec": 0.0,
+        "offset_sec": 12.012,
+        "duration_sec": 12.012
+      },
+      "clip_b": {
+        "file": "wildlife_17.0s_type2_s3-02B.mp4",
+        "onset_sec": 12.012,
+        "offset_sec": 29.0355,
+        "duration_sec": 17.0235
+      },
+      "normalized": false,
+      "qc_status": "REVIEW",
+      "theme": "wildlife",
+      "duration_bin": "29-32",
+      "boundary_source": "provided_video_metadata"
+    },
+    {
+      "stimulus_id": "wildlife_type2_07",
+      "filename": "33.63s_type2_s4_01.mp4",
+      "section": "s4",
+      "label": "s4-01",
+      "candidate": 1,
+      "total_duration_sec": 33.6568,
+      "total_frames": 2016,
+      "boundary_sec": 16.016,
+      "boundary_frame_index": 960,
+      "boundary_frame_pts": 16.0392,
+      "clip_a": {
+        "file": "wildlife_16.0s_type2_s4-01A.mp4",
+        "onset_sec": 0.0,
+        "offset_sec": 16.016,
+        "duration_sec": 16.016
+      },
+      "clip_b": {
+        "file": "wildlife_17.61s_type2_s4-01B.mp4",
+        "onset_sec": 16.016,
+        "offset_sec": 33.6568,
+        "duration_sec": 17.6408
+      },
+      "normalized": false,
+      "qc_status": "",
+      "theme": "wildlife",
+      "duration_bin": "32-35",
+      "boundary_source": "provided_video_metadata"
+    },
+    {
+      "stimulus_id": "wildlife_type2_08",
+      "filename": "34.02s_type2_s4_02.mp4",
+      "section": "s4",
+      "label": "s4-02",
+      "candidate": 2,
+      "total_duration_sec": 34.0405,
+      "total_frames": 2038,
+      "boundary_sec": 14.014,
+      "boundary_frame_index": 840,
+      "boundary_frame_pts": 14.0539,
+      "clip_a": {
+        "file": "wildlife_14.01s_type2_s4-02A.mp4",
+        "onset_sec": 0.0,
+        "offset_sec": 14.014,
+        "duration_sec": 14.014
+      },
+      "clip_b": {
+        "file": "wildlife_20.0s_type2_s4-02B.mp4",
+        "onset_sec": 14.014,
+        "offset_sec": 34.0405,
+        "duration_sec": 20.0265
+      },
+      "normalized": false,
+      "qc_status": "",
+      "theme": "wildlife",
+      "duration_bin": "32-35",
+      "boundary_source": "provided_video_metadata"
+    },
+    {
+      "stimulus_id": "wildlife_type2_09",
+      "filename": "37.00s_type2_s5_01.mp4",
+      "section": "s5",
+      "label": "s5-01",
+      "candidate": 1,
+      "total_duration_sec": 37.0269,
+      "total_frames": 2218,
+      "boundary_sec": 18.0013,
+      "boundary_frame_index": 1079,
+      "boundary_frame_pts": 18.0245,
+      "clip_a": {
+        "file": "wildlife_18.0s_type2_s5-01A.mp4",
+        "onset_sec": 0.0,
+        "offset_sec": 18.0013,
+        "duration_sec": 18.0013
+      },
+      "clip_b": {
+        "file": "wildlife_19.0s_type2_s5-01B.mp4",
+        "onset_sec": 18.0013,
+        "offset_sec": 37.0269,
+        "duration_sec": 19.0256
+      },
+      "normalized": false,
+      "qc_status": "REVIEW",
+      "theme": "wildlife",
+      "duration_bin": "35-38",
+      "boundary_source": "provided_video_metadata"
+    },
+    {
+      "stimulus_id": "wildlife_type2_10",
+      "filename": "36.15s_type2_s5_02.mp4",
+      "section": "s5",
+      "label": "s5-02",
+      "candidate": 2,
+      "total_duration_sec": 36.176,
+      "total_frames": 2167,
+      "boundary_sec": 18.0013,
+      "boundary_frame_index": 1079,
+      "boundary_frame_pts": 18.0245,
+      "clip_a": {
+        "file": "wildlife_18.0s_type2_s5-02A.mp4",
+        "onset_sec": 0.0,
+        "offset_sec": 18.0013,
+        "duration_sec": 18.0013
+      },
+      "clip_b": {
+        "file": "wildlife_18.14s_type2_s5-02B.mp4",
+        "onset_sec": 18.0013,
+        "offset_sec": 36.176,
+        "duration_sec": 18.1747
+      },
+      "normalized": false,
+      "qc_status": "",
+      "theme": "wildlife",
+      "duration_bin": "35-38",
+      "boundary_source": "provided_video_metadata"
+    },
+    {
+      "theme": "history",
+      "stimulus_id": "history_type2_01",
+      "filename": null,
+      "section": "s1",
+      "label": "s1-01",
+      "candidate": 1,
+      "duration_bin": "23-26",
+      "total_duration_sec": 24.4,
+      "total_frames": null,
+      "boundary_sec": 11.7,
+      "boundary_frame_index": null,
+      "boundary_frame_pts": null,
+      "clip_a": {
+        "file": "11.7s_type2_01_replacement_v5.mp4",
+        "onset_sec": 0.0,
+        "offset_sec": 11.7,
+        "duration_sec": 11.7
+      },
+      "clip_b": {
+        "file": "12.7s_type2_04.mp4",
+        "onset_sec": 11.7,
+        "offset_sec": 24.4,
+        "duration_sec": 12.7
+      },
+      "normalized": null,
+      "qc_status": null,
+      "boundary_source": "curation_document_nominal_duration"
+    },
+    {
+      "theme": "history",
+      "stimulus_id": "history_type2_02",
+      "filename": null,
+      "section": "s1",
+      "label": "s1-02",
+      "candidate": 2,
+      "duration_bin": "23-26",
+      "total_duration_sec": 24.2,
+      "total_frames": null,
+      "boundary_sec": 11.2,
+      "boundary_frame_index": null,
+      "boundary_frame_pts": null,
+      "clip_a": {
+        "file": "11.2s_type2_02_replacement.mp4",
+        "onset_sec": 0.0,
+        "offset_sec": 11.2,
+        "duration_sec": 11.2
+      },
+      "clip_b": {
+        "file": "13.0s_type2_03.mp4",
+        "onset_sec": 11.2,
+        "offset_sec": 24.2,
+        "duration_sec": 13.0
+      },
+      "normalized": null,
+      "qc_status": null,
+      "boundary_source": "curation_document_nominal_duration"
+    },
+    {
+      "theme": "history",
+      "stimulus_id": "history_type2_03",
+      "filename": null,
+      "section": "s2",
+      "label": "s2-01",
+      "candidate": 1,
+      "duration_bin": "26-29",
+      "total_duration_sec": 28.8,
+      "total_frames": null,
+      "boundary_sec": 15.0,
+      "boundary_frame_index": null,
+      "boundary_frame_pts": null,
+      "clip_a": {
+        "file": "15.0s_type2_06_replacement.mp4",
+        "onset_sec": 0.0,
+        "offset_sec": 15.0,
+        "duration_sec": 15.0
+      },
+      "clip_b": {
+        "file": "13.8s_type2_05_replacement.mp4",
+        "onset_sec": 15.0,
+        "offset_sec": 28.8,
+        "duration_sec": 13.8
+      },
+      "normalized": null,
+      "qc_status": null,
+      "boundary_source": "curation_document_nominal_duration"
+    },
+    {
+      "theme": "history",
+      "stimulus_id": "history_type2_04",
+      "filename": null,
+      "section": "s2",
+      "label": "s2-02",
+      "candidate": 2,
+      "duration_bin": "26-29",
+      "total_duration_sec": 28.5,
+      "total_frames": null,
+      "boundary_sec": 14.5,
+      "boundary_frame_index": null,
+      "boundary_frame_pts": null,
+      "clip_a": {
+        "file": "14.5s_type2_07_replacement.mp4",
+        "onset_sec": 0.0,
+        "offset_sec": 14.5,
+        "duration_sec": 14.5
+      },
+      "clip_b": {
+        "file": "14.0s_type2_09.mp4",
+        "onset_sec": 14.5,
+        "offset_sec": 28.5,
+        "duration_sec": 14.0
+      },
+      "normalized": null,
+      "qc_status": null,
+      "boundary_source": "curation_document_nominal_duration"
+    },
+    {
+      "theme": "history",
+      "stimulus_id": "history_type2_05",
+      "filename": null,
+      "section": "s3",
+      "label": "s3-01",
+      "candidate": 1,
+      "duration_bin": "29-32",
+      "total_duration_sec": 30.4,
+      "total_frames": null,
+      "boundary_sec": 15.0,
+      "boundary_frame_index": null,
+      "boundary_frame_pts": null,
+      "clip_a": {
+        "file": "15.0s_type2_10.mp4",
+        "onset_sec": 0.0,
+        "offset_sec": 15.0,
+        "duration_sec": 15.0
+      },
+      "clip_b": {
+        "file": "15.4s_type2_11.mp4",
+        "onset_sec": 15.0,
+        "offset_sec": 30.4,
+        "duration_sec": 15.4
+      },
+      "normalized": null,
+      "qc_status": null,
+      "boundary_source": "curation_document_nominal_duration"
+    },
+    {
+      "theme": "history",
+      "stimulus_id": "history_type2_06",
+      "filename": null,
+      "section": "s3",
+      "label": "s3-02",
+      "candidate": 2,
+      "duration_bin": "29-32",
+      "total_duration_sec": 29.4,
+      "total_frames": null,
+      "boundary_sec": 15.9,
+      "boundary_frame_index": null,
+      "boundary_frame_pts": null,
+      "clip_a": {
+        "file": "15.9s_type2_01_replacement_v3.mp4",
+        "onset_sec": 0.0,
+        "offset_sec": 15.9,
+        "duration_sec": 15.9
+      },
+      "clip_b": {
+        "file": "13.5s_type2_08.mp4",
+        "onset_sec": 15.9,
+        "offset_sec": 29.4,
+        "duration_sec": 13.5
+      },
+      "normalized": null,
+      "qc_status": null,
+      "boundary_source": "curation_document_nominal_duration"
+    },
+    {
+      "theme": "history",
+      "stimulus_id": "history_type2_07",
+      "filename": null,
+      "section": "s4",
+      "label": "s4-01",
+      "candidate": 1,
+      "duration_bin": "32-35",
+      "total_duration_sec": 34.0,
+      "total_frames": null,
+      "boundary_sec": 18.0,
+      "boundary_frame_index": null,
+      "boundary_frame_pts": null,
+      "clip_a": {
+        "file": "18.0s_type2_14_replacement.mp4",
+        "onset_sec": 0.0,
+        "offset_sec": 18.0,
+        "duration_sec": 18.0
+      },
+      "clip_b": {
+        "file": "16.0s_type2_13.mp4",
+        "onset_sec": 18.0,
+        "offset_sec": 34.0,
+        "duration_sec": 16.0
+      },
+      "normalized": null,
+      "qc_status": null,
+      "boundary_source": "curation_document_nominal_duration"
+    },
+    {
+      "theme": "history",
+      "stimulus_id": "history_type2_08",
+      "filename": null,
+      "section": "s4",
+      "label": "s4-02",
+      "candidate": 2,
+      "duration_bin": "32-35",
+      "total_duration_sec": 32.2,
+      "total_frames": null,
+      "boundary_sec": 16.2,
+      "boundary_frame_index": null,
+      "boundary_frame_pts": null,
+      "clip_a": {
+        "file": "16.2s_type2_12.mp4",
+        "onset_sec": 0.0,
+        "offset_sec": 16.2,
+        "duration_sec": 16.2
+      },
+      "clip_b": {
+        "file": "16.0s_type2_15.mp4",
+        "onset_sec": 16.2,
+        "offset_sec": 32.2,
+        "duration_sec": 16.0
+      },
+      "normalized": null,
+      "qc_status": null,
+      "boundary_source": "curation_document_nominal_duration"
+    },
+    {
+      "theme": "history",
+      "stimulus_id": "history_type2_09",
+      "filename": null,
+      "section": "s5",
+      "label": "s5-01",
+      "candidate": 1,
+      "duration_bin": "35-38",
+      "total_duration_sec": 36.0,
+      "total_frames": null,
+      "boundary_sec": 18.0,
+      "boundary_frame_index": null,
+      "boundary_frame_pts": null,
+      "clip_a": {
+        "file": "18.0s_type2_17_(01).mp4",
+        "onset_sec": 0.0,
+        "offset_sec": 18.0,
+        "duration_sec": 18.0
+      },
+      "clip_b": {
+        "file": "18.0s_type2_18_(01).mp4",
+        "onset_sec": 18.0,
+        "offset_sec": 36.0,
+        "duration_sec": 18.0
+      },
+      "normalized": null,
+      "qc_status": null,
+      "boundary_source": "curation_document_nominal_duration"
+    },
+    {
+      "theme": "history",
+      "stimulus_id": "history_type2_10",
+      "filename": null,
+      "section": "s5",
+      "label": "s5-02",
+      "candidate": 2,
+      "duration_bin": "35-38",
+      "total_duration_sec": 37.0,
+      "total_frames": null,
+      "boundary_sec": 18.0,
+      "boundary_frame_index": null,
+      "boundary_frame_pts": null,
+      "clip_a": {
+        "file": "18.0s_type2_19.mp4",
+        "onset_sec": 0.0,
+        "offset_sec": 18.0,
+        "duration_sec": 18.0
+      },
+      "clip_b": {
+        "file": "19.0s_type2_20.mp4",
+        "onset_sec": 18.0,
+        "offset_sec": 37.0,
+        "duration_sec": 19.0
+      },
+      "normalized": null,
+      "qc_status": null,
+      "boundary_source": "curation_document_nominal_duration"
+    }
+  ],
+  "themes": [
+    "space",
+    "wildlife",
+    "history"
+  ],
+  "boundary_definition": "Nominal Clip A offset / Clip B onset; frame PTS retained where supplied.",
+  "history_source": "https://docs.google.com/document/d/1SWSQaoScTc56_LbfuUbglxMhO_MB-N_pO8ZxOiJ-9yc/edit",
+  "notes": "History frame metadata and merged filenames are unavailable; null denotes unknown. Space and wildlife values preserved from supplied metadata. Duration bins identify intended sections, not necessarily actual measured duration ranges."
+}
