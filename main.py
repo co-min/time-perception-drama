@@ -11,7 +11,12 @@ from function.io.event_saver import save_event_log
 from function.io.frame_logger import FrameRecorder, get_rows, make_frame_log
 from function.io.frame_marker import init_marker
 from function.io.frame_saver import save_frame_log
-from function.io.path_builder import build_anchor_frame_dir, get_session_dir
+from function.io.path_builder import (
+    build_anchor_frame_dir, build_session_dir, create_next_run_dir, get_session_dir,
+)
+from function.io.resume_state import (
+    STIMULUS_ORDER_FILENAME, ResumeError, is_anchor_due, plan_resume, save_stimulus_order,
+)
 from function.io.timing_diagnostics import save_timing_diagnostics
 from function.io.session_saver import save_session_info
 from function.io.trial_saver import append_trial_row
@@ -42,39 +47,32 @@ def parse_args(argv=None):
         default=cfg.TASK_MODE,
         help=f"Task mode (default: {cfg.TASK_MODE})",
     )
-    return parser.parse_args(argv)
+    parser.add_argument(
+        "--resume", action="store_true",
+        help="Resume an interrupted session into a new run-N/ folder (requires --start-trial)",
+    )
+    parser.add_argument(
+        "--start-trial", type=int, default=None,
+        help="Trial number (original numbering) to resume from",
+    )
+    parser.add_argument(
+        "--confirm-gap", action="store_true",
+        help="Allow skipping trials between the last completed trial and --start-trial",
+    )
+    args = parser.parse_args(argv)
+    if args.resume and args.start_trial is None:
+        parser.error("--resume requires --start-trial")
+    if not args.resume and (args.start_trial is not None or args.confirm_gap):
+        parser.error("--start-trial / --confirm-gap are only valid with --resume")
+    return args
 
 
-def main(task_mode=cfg.TASK_MODE):
-    print(f"[main] TASK_MODE={task_mode}, TEST_MODE={cfg.TEST_MODE}")
+def main(task_mode=cfg.TASK_MODE, resume=False, start_trial=None, confirm_gap=False):
+    print(f"[main] TASK_MODE={task_mode}, TEST_MODE={cfg.TEST_MODE}, RESUME={resume}")
 
     subject_info = get_subject_info()
     SUBJECT_ID   = subject_info["subject_id"]
     SESSION_ID   = subject_info["session"]
-
-    session_dir = get_session_dir(SUBJECT_ID, SESSION_ID)
-    existing_outputs = [
-        p for p in ("trials.csv", "session_info.json", "event_log.csv", "neon_event_log.csv",
-                    "boundary_events.csv")
-        if (session_dir / p).exists()
-    ]
-    if existing_outputs:
-        raise FileExistsError(
-            f"Session directory already contains experimental output {existing_outputs}: "
-            f"{session_dir}. Choose a new Session ID rather than overwriting a completed session."
-        )
-
-    win      = create_window()
-    tags     = create_neon_apriltags(win)  # created once, stays on AutoDraw for entire experiment
-    init_marker(win)  # shared photodiode sync marker, used in run_video/run_response
-    keyboard = kb_module.Keyboard()
-    lj       = init_labjack()
-    event_log  = []
-
-    neon = (
-        NeonEventClient(subject_id=SUBJECT_ID, session_id=SESSION_ID)
-        if cfg.USE_NEON else NullNeonClient()
-    )
 
     video_path    = load_video_paths()
 
@@ -93,10 +91,60 @@ def main(task_mode=cfg.TASK_MODE):
     validate_audio_paths(video_paths)
     validate_stimulus_ids(video_paths)
     n_videos       = len(video_paths)
+    stimulus_ids   = [get_stimulus_id(v) for v in video_paths]
     results = []
 
+    # Resolve the output directory before opening the window so a blocked
+    # resume fails without touching the display or hardware.
+    # New session: session root (unchanged layout). Resume: a fresh run-N/.
+    session_dir = build_session_dir(SUBJECT_ID, SESSION_ID)
+    resume_plan = None
+    if resume:
+        try:
+            resume_plan = plan_resume(
+                session_dir, stimulus_ids,
+                start_trial=start_trial, task_mode=task_mode,
+                confirm_gap=confirm_gap, resume_anchor=cfg.RESUME_ANCHOR,
+            )
+        except ResumeError as e:
+            raise SystemExit(f"[resume] BLOCKED: {e}")
+        out_dir = create_next_run_dir(session_dir)
+        print(f"[resume] run dir: {out_dir}")
+        for k, v in resume_plan.items():
+            print(f"[resume]   {k}: {v}")
+        if resume_plan["stimulus_order_validation"] == "partial":
+            print("[resume] WARNING: legacy session without stimulus_order.csv — only "
+                  "completed trials and n_trials were checked against the current order.")
+    else:
+        session_dir = get_session_dir(SUBJECT_ID, SESSION_ID)
+        existing_outputs = [
+            p for p in ("trials.csv", "session_info.json", "event_log.csv", "neon_event_log.csv",
+                        "boundary_events.csv", STIMULUS_ORDER_FILENAME)
+            if (session_dir / p).exists()
+        ]
+        if existing_outputs:
+            raise FileExistsError(
+                f"Session directory already contains experimental output {existing_outputs}: "
+                f"{session_dir}. Choose a new Session ID rather than overwriting a completed "
+                f"session, or use --resume --start-trial N to continue it."
+            )
+        out_dir = session_dir
+    first_trial = start_trial if resume else 1
+
+    win      = create_window()
+    tags     = create_neon_apriltags(win)  # created once, stays on AutoDraw for entire experiment
+    init_marker(win)  # shared photodiode sync marker, used in run_video/run_response
+    keyboard = kb_module.Keyboard()
+    lj       = init_labjack()
+    event_log  = []
+
+    neon = (
+        NeonEventClient(subject_id=SUBJECT_ID, session_id=SESSION_ID)
+        if cfg.USE_NEON else NullNeonClient()
+    )
+
     save_session_info(
-        session_dir,
+        out_dir,
         subject_id=SUBJECT_ID,
         session_id=SESSION_ID,
         experiment_start_datetime=datetime.now().isoformat(),
@@ -107,7 +155,10 @@ def main(task_mode=cfg.TASK_MODE):
         use_neon=cfg.USE_NEON,
         task_mode=task_mode,
         boundary_response_key=cfg.BOUNDARY_KEY if task_mode == "time_boundary" else None,
+        **({"run": int(out_dir.name.split("-")[1]), "resume": True, **resume_plan}
+           if resume else {}),
     )
+    save_stimulus_order(stimulus_ids, out_dir)
 
     try:
         run_instruction(win, keyboard, text=cfg.INSTRUCTION_TEXTS[task_mode])
@@ -117,9 +168,11 @@ def main(task_mode=cfg.TASK_MODE):
         neon.start_session()
         send_trigger(lj, TRIG_EXP_START)
 
-        run_instruction(win, keyboard,
-                        text = cfg.ANCHOR_INSTRCTION
-                        )
+        anchor_enabled = resume_plan["run_anchor"] if resume else True
+        if anchor_enabled:
+            run_instruction(win, keyboard,
+                            text = cfg.ANCHOR_INSTRCTION
+                            )
 
         # anchor: 첫 trial을 포함해 (n_videos // 10) trial마다 한 번씩, 총 10회 제시
         ANCHOR_INTERVAL = max(1, n_videos // 10)
@@ -129,15 +182,23 @@ def main(task_mode=cfg.TASK_MODE):
         for trial_num, video_path in enumerate(
             video_paths, start=1,
         ):
-            if (trial_num - 1) % ANCHOR_INTERVAL == 0 and anchor_count < MAX_ANCHORS:
+            # Resume: trials before start_trial were completed (or explicitly
+            # skipped) in an earlier run; original trial numbers are kept.
+            if trial_num < first_trial:
+                continue
+
+            if is_anchor_due(trial_num, anchor_enabled=anchor_enabled,
+                             anchor_count=anchor_count, max_anchors=MAX_ANCHORS,
+                             interval=ANCHOR_INTERVAL, is_resume=resume,
+                             first_trial=first_trial):
                 anchor_count += 1
                 anchor_rec = FrameRecorder(
                     make_frame_log(phase="anchor", trial_id=trial_num, stim_pair_id=""),
                     exp_clock,
                 )
                 run_anchor(win, anchor_rec, trial_i=trial_num, event_log=event_log)
-                if session_dir is not None:
-                    anchor_dir = build_anchor_frame_dir(session_dir, anchor_count)
+                if out_dir is not None:
+                    anchor_dir = build_anchor_frame_dir(out_dir, anchor_count)
                     save_frame_log(get_rows(anchor_rec.frame_log), anchor_dir)
 
             stimulus_id = get_stimulus_id(video_path)
@@ -150,7 +211,7 @@ def main(task_mode=cfg.TASK_MODE):
                 trial_i=trial_num,
                 event_log=event_log,
                 exp_clock=exp_clock,
-                session_dir=session_dir,
+                session_dir=out_dir,
                 boundary_key=cfg.BOUNDARY_KEY if task_mode == "time_boundary" else None,
                 stimulus_id=stimulus_id,
             )
@@ -172,9 +233,9 @@ def main(task_mode=cfg.TASK_MODE):
                 "boundary_reported": boundary_reported,
             }
             results.append(trial_row)
-            append_trial_row(trial_row, session_dir)
+            append_trial_row(trial_row, out_dir)
             if task_mode == "time_boundary" and boundary_presses is not None:
-                append_boundary_events(boundary_presses, session_dir)
+                append_boundary_events(boundary_presses, out_dir)
             print(f"  → response: {response}, rt: {rt}")
 
             if trial_num < n_videos:
@@ -192,13 +253,14 @@ def main(task_mode=cfg.TASK_MODE):
     finally:
         neon.close()
         close_labjack(lj)
-        save_neon_event_log(session_dir, neon.event_log)
-        save_event_log(event_log, session_dir)
-        save_timing_diagnostics(session_dir)
+        save_neon_event_log(out_dir, neon.event_log)
+        save_event_log(event_log, out_dir)
+        save_timing_diagnostics(out_dir)
         win.close()
         core.quit()
 
 
 if __name__ == "__main__":
     args = parse_args()
-    main(task_mode=args.mode)
+    main(task_mode=args.mode, resume=args.resume,
+         start_trial=args.start_trial, confirm_gap=args.confirm_gap)

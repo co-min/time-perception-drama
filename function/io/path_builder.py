@@ -13,10 +13,14 @@ data/
       event_log.csv
       neon_event_log.csv
       boundary_events.csv   (time_boundary mode only)
+      stimulus_order.csv    (sessions started after the resume feature)
       trial_{n}/
         frame_log.csv
+      run-{n}/              (resumed runs only, n >= 2; the session root is run 1)
+        same files as above, trial numbers kept from the original order
 """
 
+import re
 from pathlib import Path
 from function.config.settings import DATA_DIR
 
@@ -50,11 +54,44 @@ def build_anchor_frame_dir(session_dir: Path, anchor_i: int) -> Path:
     return session_dir / f"anchor_{anchor_i}"
 
 
+RUN_DIR_PATTERN = re.compile(r"^run-(\d+)$")
+
+
+def build_session_dir(subject_id: str, session_id: str) -> Path:
+    """Return (but do not create)  data/sub-{subject_id}/ses-{session_id}/"""
+    return DATA_DIR / f"sub-{subject_id}" / f"ses-{session_id}"
+
+
+def list_run_dirs(session_dir: Path):
+    """Return [(run_number, path), ...] for run-N/ subfolders, sorted by number."""
+    if not session_dir.is_dir():
+        return []
+    runs = []
+    for p in session_dir.iterdir():
+        m = RUN_DIR_PATTERN.match(p.name)
+        if m and p.is_dir():
+            runs.append((int(m.group(1)), p))
+    return sorted(runs)
+
+
+def create_next_run_dir(session_dir: Path) -> Path:
+    """Create and return session_dir / run-{N} with N = highest existing run + 1.
+
+    The session root counts as run 1, so the first resumed run is run-2.
+    mkdir(exist_ok=False) guarantees an existing run directory is never reused,
+    even if numbering has gaps or another process created one meanwhile.
+    """
+    highest = max([n for n, _ in list_run_dirs(session_dir)], default=1)
+    run_dir = session_dir / f"run-{max(highest, 1) + 1}"
+    run_dir.mkdir(exist_ok=False)
+    return run_dir
+
+
 def get_session_dir(subject_id: str, session_id: str) -> Path:
     """Single source of truth for the session save directory.
 
     Returns (and creates)  data/sub-{subject_id}/ses-{session_id}/
     """
-    session_dir = DATA_DIR / f"sub-{subject_id}" / f"ses-{session_id}"
+    session_dir = build_session_dir(subject_id, session_id)
     session_dir.mkdir(parents=True, exist_ok=True)
     return session_dir

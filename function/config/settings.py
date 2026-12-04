@@ -29,6 +29,12 @@ SCREEN_NUMBER = 0
 # ─── Trial Order ───────────────────────────────────────────────────────────────
 VIDEO_ORDER_SEED = 42  # fixed seed so every participant sees videos in the same order
 
+# ─── Resume ──────────────────────────────────────────────────────────────────
+# `python main.py --resume --start-trial N` 로 중단된 session을 이어서 진행.
+# False: 이전 run에서 anchoring을 마쳤다면 재개 run에서 anchor 지시문/anchor를 생략.
+# True : 재개 run의 첫 trial 전에 anchor를 한 번 다시 제시.
+RESUME_ANCHOR = False
+
 # ─── Timing ──────────────────────────────────────────────────────────────────
 MAX_RESPONSE_TIME = 30.0          # seconds; None = unlimited
 ITI_DURATION      = 0.5          # inter-trial interval (seconds)
