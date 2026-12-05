@@ -16,6 +16,10 @@ data/
       stimulus_order.csv    (sessions started after the resume feature)
       trial_{n}/
         frame_log.csv
+      recall/               (RECALL_ENABLED sessions only; see recall_saver.py)
+        sub-{id}_ses-{id}_recall-{nn}.wav
+        recall_metadata.csv
+        clock_reference.json
       run-{n}/              (resumed runs only, n >= 2; the session root is run 1)
         same files as above, trial numbers kept from the original order
 """
@@ -52,6 +56,11 @@ def build_anchor_frame_dir(session_dir: Path, anchor_i: int) -> Path:
     Path  e.g. session_dir / "anchor_3"
     """
     return session_dir / f"anchor_{anchor_i}"
+
+
+def build_recall_dir(out_dir: Path) -> Path:
+    """Return (but do not create) the recall folder of one run, e.g. out_dir / "recall"."""
+    return out_dir / "recall"
 
 
 RUN_DIR_PATTERN = re.compile(r"^run-(\d+)$")

@@ -103,6 +103,20 @@ data/                        시행 결과 저장 위치 (git에 커밋되지 �
 같은 subject/session에 이미 위 결과 파일이 하나라도 존재하면 실행이 중단됩니다.
 새 Session ID를 사용하세요.
 
+## 자유 회상 녹음 (`RECALL_ENABLED`)
+
+`settings.py`의 `RECALL_ENABLED = True`이면 각 block(`BREAK_INTERVAL`, 기본 10 trial)이
+끝날 때마다, 휴식 화면 직전에 자유 회상 음성 녹음을 진행합니다. `False`이면 기존 과제와
+동일하게 동작하며 마이크가 필요 없습니다.
+
+- 실험 시작 전 마이크 점검(preflight)을 하고, 실패하면 아무 폴더도 만들지 않고 종료합니다.
+- 장치 확인/점검/레벨 모니터: `python -m function.tests.list_audio_devices [--test] [--monitor]`
+- 출력: 각 run 폴더의 `recall/` (회상별 WAV, `recall_metadata.csv`, `clock_reference.json`)
+- 회상 트리거(60–63)는 `RECALL_TRIGGER_ENABLED = True`일 때만 전송됩니다.
+- 재개 시 끝나지 않은 회상이 있으면 `--pending-recall run|skip`으로 결정해야 합니다.
+  마지막 회상만 남은 경우 `--start-trial {n_trials + 1}`을 사용합니다.
+- 테스트: `python -m unittest function.tests.test_resume function.tests.test_recall`
+
 ## 하드웨어 연동
 
 - **LabJack T4 (EEG 트리거)**: `utils/labjack_trigger.py`. EIO0~7(8비트 코드) +

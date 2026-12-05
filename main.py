@@ -5,6 +5,7 @@ from datetime import datetime
 from psychopy import core
 from psychopy.hardware import keyboard as kb_module
 
+from function.audio.device_check import DeviceCheckError, preflight_from_settings
 from function.config.window_factory import create_window
 from function.config import settings as cfg
 from function.io.event_saver import save_event_log
@@ -30,6 +31,7 @@ from function.phases.run_fixation import run_fixation
 from function.phases.run_instruction import run_instruction
 from function.phases.run_break import run_break
 from function.phases.run_ending import run_ending
+from function.phases.run_recall import RecallController, recall_settings_snapshot
 from utils.apriltag_utils import create_neon_apriltags
 from utils.labjack_trigger import (
     init_labjack, close_labjack, send_trigger,
@@ -59,16 +61,24 @@ def parse_args(argv=None):
         "--confirm-gap", action="store_true",
         help="Allow skipping trials between the last completed trial and --start-trial",
     )
+    parser.add_argument(
+        "--pending-recall", choices=("run", "skip"), default=None,
+        help="Resume only: what to do with an unfinished recall whose block already ended "
+             "(run = record it now as a delayed recall, skip = document it as skipped)",
+    )
     args = parser.parse_args(argv)
     if args.resume and args.start_trial is None:
         parser.error("--resume requires --start-trial")
-    if not args.resume and (args.start_trial is not None or args.confirm_gap):
-        parser.error("--start-trial / --confirm-gap are only valid with --resume")
+    if not args.resume and (args.start_trial is not None or args.confirm_gap
+                            or args.pending_recall):
+        parser.error("--start-trial / --confirm-gap / --pending-recall are only valid with --resume")
     return args
 
 
-def main(task_mode=cfg.TASK_MODE, resume=False, start_trial=None, confirm_gap=False):
-    print(f"[main] TASK_MODE={task_mode}, TEST_MODE={cfg.TEST_MODE}, RESUME={resume}")
+def main(task_mode=cfg.TASK_MODE, resume=False, start_trial=None, confirm_gap=False,
+         pending_recall=None):
+    print(f"[main] TASK_MODE={task_mode}, TEST_MODE={cfg.TEST_MODE}, RESUME={resume}, "
+          f"RECALL_ENABLED={cfg.RECALL_ENABLED}")
 
     subject_info = get_subject_info()
     SUBJECT_ID   = subject_info["subject_id"]
@@ -105,9 +115,26 @@ def main(task_mode=cfg.TASK_MODE, resume=False, start_trial=None, confirm_gap=Fa
                 session_dir, stimulus_ids,
                 start_trial=start_trial, task_mode=task_mode,
                 confirm_gap=confirm_gap, resume_anchor=cfg.RESUME_ANCHOR,
+                recall_enabled=cfg.RECALL_ENABLED, pending_recall=pending_recall,
+                break_interval=cfg.BREAK_INTERVAL,
             )
         except ResumeError as e:
             raise SystemExit(f"[resume] BLOCKED: {e}")
+
+    # Microphone check before any output folder is created.
+    recall_device = None
+    if cfg.RECALL_ENABLED:
+        try:
+            recall_device = preflight_from_settings(cfg)
+        except DeviceCheckError as e:
+            raise SystemExit(f"[recall] microphone preflight FAILED: {e}")
+        print(f"[recall] microphone OK: [{recall_device['device_index']}] "
+              f"{recall_device['device_name']} ({recall_device['host_api']}), "
+              f"peak={recall_device['preflight_peak']}, rms={recall_device['preflight_rms']}")
+        if recall_device.get("level_warning"):
+            print(f"[recall] WARNING: {recall_device['level_warning']}")
+
+    if resume:
         out_dir = create_next_run_dir(session_dir)
         print(f"[resume] run dir: {out_dir}")
         for k, v in resume_plan.items():
@@ -123,7 +150,7 @@ def main(task_mode=cfg.TASK_MODE, resume=False, start_trial=None, confirm_gap=Fa
         session_dir = get_session_dir(SUBJECT_ID, SESSION_ID)
         existing_outputs = [
             p for p in ("trials.csv", "session_info.json", "event_log.csv", "neon_event_log.csv",
-                        "boundary_events.csv", STIMULUS_ORDER_FILENAME)
+                        "boundary_events.csv", STIMULUS_ORDER_FILENAME, "recall")
             if (session_dir / p).exists()
         ]
         if existing_outputs:
@@ -161,6 +188,10 @@ def main(task_mode=cfg.TASK_MODE, resume=False, start_trial=None, confirm_gap=Fa
         use_neon=cfg.USE_NEON,
         task_mode=task_mode,
         boundary_response_key=cfg.BOUNDARY_KEY if task_mode == "time_boundary" else None,
+        break_interval=cfg.BREAK_INTERVAL,
+        recall_enabled=cfg.RECALL_ENABLED,
+        **({"recall_config": recall_settings_snapshot(), "recall_device": recall_device}
+           if cfg.RECALL_ENABLED else {}),
         **({"run": int(out_dir.name.split("-")[1]), "resume": True, **resume_plan}
            if resume else {}),
     )
@@ -170,9 +201,21 @@ def main(task_mode=cfg.TASK_MODE, resume=False, start_trial=None, confirm_gap=Fa
         run_instruction(win, keyboard, text=cfg.INSTRUCTION_TEXTS[task_mode])
 
         exp_clock = core.Clock()
+        recall = (
+            RecallController(
+                win=win, keyboard=keyboard, out_dir=out_dir, session_dir=session_dir,
+                subject_id=SUBJECT_ID, session_id=SESSION_ID, stimulus_ids=stimulus_ids,
+                lj_handle=lj, event_log=event_log, exp_clock=exp_clock,
+                first_trial=first_trial, is_resume=resume, device_report=recall_device,
+            )
+            if cfg.RECALL_ENABLED else None
+        )
 
         neon.start_session()
         send_trigger(lj, TRIG_EXP_START)
+
+        if recall is not None:
+            recall.resolve_pending(resume_plan)  # resumed runs: pending recalls first
 
         anchor_enabled = resume_plan["run_anchor"] if resume else True
         if anchor_enabled:
@@ -244,8 +287,12 @@ def main(task_mode=cfg.TASK_MODE, resume=False, start_trial=None, confirm_gap=Fa
                 append_boundary_events(boundary_presses, out_dir)
             print(f"  → response: {response}, rt: {rt}")
 
+            # Block end: recall (after the trial data above are saved), then the break.
+            if recall is not None:
+                recall.after_trial(trial_num)
+
             if trial_num < n_videos:
-                if trial_num % 10 == 0:
+                if trial_num % cfg.BREAK_INTERVAL == 0:
                     run_break(win, keyboard)
 
         send_trigger(lj, TRIG_END)
@@ -269,4 +316,5 @@ def main(task_mode=cfg.TASK_MODE, resume=False, start_trial=None, confirm_gap=Fa
 if __name__ == "__main__":
     args = parse_args()
     main(task_mode=args.mode, resume=args.resume,
-         start_trial=args.start_trial, confirm_gap=args.confirm_gap)
+         start_trial=args.start_trial, confirm_gap=args.confirm_gap,
+         pending_recall=args.pending_recall)

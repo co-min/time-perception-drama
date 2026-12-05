@@ -450,6 +450,8 @@ class TestMainResume(TempSessionMixin, unittest.TestCase):
             mock.patch.object(m, "run_ending"),
             mock.patch.object(m, "NeonEventClient", FakeNeon),
             mock.patch.object(cfg, "USE_NEON", True),
+            # original task; recall-enabled runs are covered in test_recall.py
+            mock.patch.object(cfg, "RECALL_ENABLED", False),
         ]
         for p in patches:
             p.start()
