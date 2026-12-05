@@ -115,6 +115,10 @@ def main(task_mode=cfg.TASK_MODE, resume=False, start_trial=None, confirm_gap=Fa
         if resume_plan["stimulus_order_validation"] == "partial":
             print("[resume] WARNING: legacy session without stimulus_order.csv — only "
                   "completed trials and n_trials were checked against the current order.")
+        for t, status in resume_plan["prior_exposure"].items():
+            if status != "none":
+                print(f"[resume] WARNING: trial {t} prior exposure = {status} "
+                      f"({resume_plan['prior_exposure_evidence'][t]})")
     else:
         session_dir = get_session_dir(SUBJECT_ID, SESSION_ID)
         existing_outputs = [
@@ -138,8 +142,10 @@ def main(task_mode=cfg.TASK_MODE, resume=False, start_trial=None, confirm_gap=Fa
     lj       = init_labjack()
     event_log  = []
 
+    # Resumed runs tag SESSION_START/SESSION_END with "run-N"; run 1 keeps the original names.
     neon = (
-        NeonEventClient(subject_id=SUBJECT_ID, session_id=SESSION_ID)
+        NeonEventClient(subject_id=SUBJECT_ID, session_id=SESSION_ID,
+                        run_label=out_dir.name if resume else None)
         if cfg.USE_NEON else NullNeonClient()
     )
 

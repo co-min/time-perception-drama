@@ -10,20 +10,27 @@ Usage:
 
 import csv
 import hashlib
+import json
 import random
 import shutil
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
+
+from psychopy import core
 
 from function.config import settings as cfg
+from function.io.event_logger import log_event
 from function.io.path_builder import create_next_run_dir, list_run_dirs
 from function.io.resume_state import (
-    STIMULUS_ORDER_FILENAME, ResumeError, is_anchor_due, plan_resume, save_stimulus_order,
+    STIMULUS_ORDER_FILENAME, ResumeError, classify_prior_exposure, is_anchor_due,
+    load_completed_trials, plan_resume, save_stimulus_order,
 )
 from function.io.session_saver import save_session_info
 from function.io.trial_saver import append_trial_row
 from function.phases.data_loader import get_stimulus_id, load_video_paths
+from utils.neon_client import NullNeonClient, session_end_event, session_start_event
 
 REAL_SUBJECTS = ["1204", "1116", "006", "002"]
 
@@ -277,6 +284,239 @@ class TestAnchorSchedule(unittest.TestCase):
 
     def test_setting_default(self):
         self.assertIs(cfg.RESUME_ANCHOR, False)
+
+
+class TestNeonMarkers(unittest.TestCase):
+    def test_normal_session_names_unchanged(self):
+        self.assertEqual(session_start_event("1204", "1"), "SESSION_START_1204_1")
+        self.assertEqual(session_end_event(), "SESSION_END")
+
+    def test_resumed_run_names(self):
+        self.assertEqual(session_start_event("1204", "1", "run-2"), "SESSION_START_1204_1_run-2")
+        self.assertEqual(session_start_event("1204", "1", "run-3"), "SESSION_START_1204_1_run-3")
+        self.assertEqual(session_end_event("run-2"), "SESSION_END_run-2")
+
+
+def write_event_log(d: Path, rows):
+    with open(d / "event_log.csv", "w", newline="", encoding="utf-8") as f:
+        f.write("trial_id,event,global_time,flip_time\n")
+        for trial, ev in rows:
+            f.write(f"{trial},{ev},0.0,\n")
+
+
+class TestPriorExposure(TempSessionMixin, unittest.TestCase):
+    def exposure(self, d, trials):
+        return {t: s for t, (s, _) in
+                classify_prior_exposure(d, trials, load_completed_trials(d)).items()}
+
+    # Real logs (copied): each interruption point is a different exposure case.
+    def test_sub1204_trial31_none(self):
+        """Stopped after trial 30's response; trial 31 never started."""
+        plan = plan_resume(self.copy_real("1204"), self.ids,
+                           start_trial=31, task_mode="time_boundary")
+        self.assertEqual(plan["prior_exposure"], {"31": "none"})
+
+    def test_sub006_trial28_partial(self):
+        """Quit during a pause in trial 28's video (VIDEO_ONSET, no OFFSET)."""
+        self.assertEqual(self.exposure(self.copy_real("006"), [28]), {28: "partial"})
+
+    def test_sub002_trial5_full(self):
+        """Quit at trial 5's response screen, after VIDEO_OFFSET."""
+        self.assertEqual(self.exposure(self.copy_real("002"), [5]), {5: "full"})
+
+    def test_gap_trials_classified(self):
+        plan = plan_resume(self.copy_real("1204"), self.ids, start_trial=33,
+                           task_mode="time_boundary", confirm_gap=True)
+        self.assertEqual(plan["prior_exposure"], {"31": "none", "32": "none", "33": "none"})
+
+    # Missing / incomplete logs must never become "none".
+    def test_missing_event_log_unknown(self):
+        d = self.make_new_style_session(n_completed=5)
+        plan = plan_resume(d, self.ids, start_trial=6, task_mode="time_boundary")
+        self.assertEqual(plan["prior_exposure"], {"6": "unknown"})
+        self.assertIn("event_log.csv", plan["prior_exposure_evidence"]["6"])
+
+    def test_corrupt_event_log_unknown(self):
+        d = self.make_new_style_session(n_completed=5)
+        (d / "event_log.csv").write_text("garbage\x00\n1,2\n")
+        self.assertEqual(self.exposure(d, [6]), {6: "unknown"})
+
+    def test_bad_trial_id_unknown(self):
+        d = self.make_new_style_session(n_completed=5)
+        write_event_log(d, [(5, "VIDEO_OFFSET"), ("x", "VIDEO_ONSET")])
+        self.assertEqual(self.exposure(d, [6]), {6: "unknown"})
+
+    def test_root_log_ok_run2_crashed_unknown(self):
+        d = self.make_new_style_session(n_completed=5)
+        write_event_log(d, [(5, "VIDEO_ONSET"), (5, "VIDEO_OFFSET")])
+        run2 = create_next_run_dir(d)
+        save_session_info(run2, start_trial=6)  # run-2 started, then hard crash: no event log
+        self.assertEqual(self.exposure(d, [6]), {6: "unknown"})
+
+    def test_positive_evidence_wins_over_missing_log(self):
+        d = self.make_new_style_session(n_completed=5)
+        write_event_log(d, [(6, "VIDEO_ONSET")])
+        run2 = create_next_run_dir(d)
+        save_session_info(run2, start_trial=6)
+        self.assertEqual(self.exposure(d, [6]), {6: "partial"})
+
+    def test_run_without_session_info_ignored(self):
+        """run-N created but crashed before session_info.json: nothing was shown."""
+        d = self.make_new_style_session(n_completed=5)
+        write_event_log(d, [(5, "VIDEO_OFFSET")])
+        create_next_run_dir(d)
+        self.assertEqual(self.exposure(d, [6]), {6: "none"})
+
+    def test_crashed_run_starting_later_does_not_affect_earlier_trial(self):
+        d = self.make_new_style_session(n_completed=5)
+        write_event_log(d, [(5, "VIDEO_OFFSET")])
+        run2 = create_next_run_dir(d)
+        save_session_info(run2, start_trial=8)
+        self.assertEqual(self.exposure(d, [6, 8]), {6: "none", 8: "unknown"})
+
+    def test_frame_log_counts_as_full(self):
+        d = self.make_new_style_session(n_completed=5)
+        (d / "trial_6").mkdir()
+        (d / "trial_6" / "frame_log.csv").write_text("frame_idx\n")
+        self.assertEqual(self.exposure(d, [6]), {6: "full"})
+
+
+# ─── End-to-end main() with display/hardware mocked ──────────────────────────
+
+class FakeNeon(NullNeonClient):
+    instances = []
+
+    def __init__(self, subject_id="", session_id="", run_label=None, **kw):
+        super().__init__()
+        self.subject_id, self.session_id, self.run_label = subject_id, session_id, run_label
+        self.markers = []
+        FakeNeon.instances.append(self)
+
+    def start_session(self):
+        self.markers.append(session_start_event(self.subject_id, self.session_id, self.run_label))
+
+    def close(self, flush_timeout_s=5.0):
+        self.markers.append(session_end_event(self.run_label))
+        return True
+
+
+class TestMainResume(TempSessionMixin, unittest.TestCase):
+    """Runs main.main() for real file I/O; window, keyboard, LabJack and trial
+    presentation are mocked. fake_run_trial logs VIDEO_ONSET/OFFSET like play_video."""
+
+    def setUp(self):
+        super().setUp()
+        import main as main_mod
+        self.main_mod = main_mod
+        self.trial_calls, self.anchor_calls, self.instruction_texts = [], [], []
+        self.abort_at = None
+        FakeNeon.instances = []
+
+    def fake_run_trial(self, *, trial_i, event_log, exp_clock, session_dir, **kw):
+        self.trial_calls.append((trial_i, session_dir))
+        log_event(event_log, trial_i, "VIDEO_ONSET", exp_clock)
+        if trial_i == self.abort_at:
+            raise SystemExit("escape")  # what core.quit() does mid-video
+        log_event(event_log, trial_i, "VIDEO_OFFSET", exp_clock)
+        return "short", 1.0, []
+
+    def run_main(self, subject, **kwargs):
+        session_dir = self.tmp / f"sub-{subject}" / "ses-1"
+        m = self.main_mod
+        fake_core = mock.MagicMock(Clock=core.Clock)
+        patches = [
+            mock.patch.object(m, "get_subject_info",
+                              return_value={"subject_id": subject, "session": "1"}),
+            mock.patch.object(m, "build_session_dir", return_value=session_dir),
+            mock.patch.object(m, "get_session_dir",
+                              side_effect=lambda *a: session_dir.mkdir(parents=True,
+                                                                       exist_ok=True) or session_dir),
+            mock.patch.object(m, "create_window"),
+            mock.patch.object(m, "create_neon_apriltags"),
+            mock.patch.object(m, "init_marker"),
+            mock.patch.object(m, "kb_module"),
+            mock.patch.object(m, "init_labjack"),
+            mock.patch.object(m, "close_labjack"),
+            mock.patch.object(m, "send_trigger"),
+            mock.patch.object(m, "save_timing_diagnostics"),
+            mock.patch.object(m, "save_neon_event_log"),
+            mock.patch.object(m, "core", fake_core),
+            mock.patch.object(m, "run_instruction",
+                              side_effect=lambda win, kb, text: self.instruction_texts.append(text)),
+            mock.patch.object(m, "run_anchor",
+                              side_effect=lambda *a, **k: self.anchor_calls.append(k["trial_i"])),
+            mock.patch.object(m, "run_trial", side_effect=self.fake_run_trial),
+            mock.patch.object(m, "run_break"),
+            mock.patch.object(m, "run_ending"),
+            mock.patch.object(m, "NeonEventClient", FakeNeon),
+            mock.patch.object(cfg, "USE_NEON", True),
+        ]
+        for p in patches:
+            p.start()
+        try:
+            m.main(**kwargs)
+        finally:
+            for p in reversed(patches):
+                p.stop()
+        return session_dir
+
+    def read_csv(self, path):
+        with open(path, newline="", encoding="utf-8") as f:
+            return list(csv.DictReader(f))
+
+    def test_new_session_unchanged_behaviour(self):
+        d = self.run_main("new", task_mode="time_boundary")
+        self.assertEqual([t for t, _ in self.trial_calls], list(range(1, len(self.ids) + 1)))
+        self.assertTrue(all(sd == d for _, sd in self.trial_calls))
+        self.assertEqual(self.anchor_calls, [1])
+        self.assertIn(cfg.ANCHOR_INSTRCTION, self.instruction_texts)
+        self.assertEqual(FakeNeon.instances[0].markers, ["SESSION_START_new_1", "SESSION_END"])
+        self.assertEqual(list_run_dirs(d), [])
+
+    def test_resume_twice_sub1204(self):
+        d = self.copy_real("1204")
+        root_before = hash_tree(d)
+
+        # run-2: starts at 31, Escape during trial 33's video
+        self.abort_at = 33
+        with self.assertRaises(SystemExit):
+            self.run_main("1204", task_mode="time_boundary", resume=True, start_trial=31)
+        run2 = d / "run-2"
+        self.assertEqual([t for t, _ in self.trial_calls], [31, 32, 33])
+        self.assertTrue(all(sd == run2 for _, sd in self.trial_calls))
+        self.assertEqual(self.anchor_calls, [])
+        self.assertNotIn(cfg.ANCHOR_INSTRCTION, self.instruction_texts)
+        self.assertEqual(FakeNeon.instances[-1].markers,
+                         ["SESSION_START_1204_1_run-2", "SESSION_END_run-2"])
+        self.assertEqual([r["trial"] for r in self.read_csv(run2 / "trials.csv")], ["31", "32"])
+        self.assertEqual(sorted({r["trial_id"] for r in self.read_csv(run2 / "event_log.csv")}),
+                         ["31", "32", "33"])
+        info2 = json.loads((run2 / "session_info.json").read_text(encoding="utf-8"))
+        self.assertEqual((info2["run"], info2["start_trial"]), (2, 31))
+        self.assertEqual(info2["prior_exposure"], {"31": "none"})
+
+        # run-3: resume at 33; its video was partially shown in run-2
+        self.trial_calls, self.instruction_texts, self.abort_at = [], [], None
+        self.run_main("1204", task_mode="time_boundary", resume=True, start_trial=33)
+        run3 = d / "run-3"
+        self.assertEqual([t for t, _ in self.trial_calls], list(range(33, len(self.ids) + 1)))
+        self.assertEqual(self.anchor_calls, [])  # incl. later grid positions (37, 43, ...)
+        self.assertNotIn(cfg.ANCHOR_INSTRCTION, self.instruction_texts)
+        self.assertEqual(FakeNeon.instances[-1].markers,
+                         ["SESSION_START_1204_1_run-3", "SESSION_END_run-3"])
+        info3 = json.loads((run3 / "session_info.json").read_text(encoding="utf-8"))
+        self.assertEqual(info3["run"], 3)
+        self.assertEqual(info3["prior_exposure"], {"33": "partial"})
+        self.assertEqual(self.read_csv(run3 / "trials.csv")[0]["trial"], "33")
+
+        # earlier runs untouched
+        self.assertEqual({k: v for k, v in hash_tree(d).items()
+                          if not k.startswith(("run-2", "run-3"))}, root_before)
+        self.assertEqual([r["trial"] for r in self.read_csv(run2 / "trials.csv")], ["31", "32"])
+
+        # all trials now complete exactly once across runs
+        completed = load_completed_trials(d)
+        self.assertEqual(sorted(completed), list(range(1, len(self.ids) + 1)))
 
 
 if __name__ == "__main__":

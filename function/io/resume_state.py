@@ -19,14 +19,31 @@ Stimulus order validation
              already-completed trials can be checked against the current order;
              the trials not yet presented cannot be verified.
 Either way every completed trial row must match the current order.
+
+Prior stimulus exposure
+-----------------------
+For each trial the resumed run is about to present or skip (last completed + 1
+.. start_trial), classify what earlier runs already showed of its video:
+"full"    : VIDEO_OFFSET in an event log, or the trial's frame_log.csv exists
+"partial" : VIDEO_ONSET without VIDEO_OFFSET
+"none"    : no VIDEO_ONSET, and every earlier run that could have reached the
+            trial left a readable event_log.csv
+"unknown" : no VIDEO_ONSET found, but some run that could have reached the trial
+            has a missing/unreadable event_log.csv (e.g. hard crash: the event
+            log is only written in main.py's finally block)
+Absence of evidence is only "none" when the evidence is known to be complete.
+A run-N/ dir without session_info.json presented nothing (it is written
+before the first instruction screen) and is ignored.
 """
 
 import csv
 import json
 from pathlib import Path
-from typing import Dict, List, Optional
+from typing import Dict, List, Optional, Tuple
 
-from function.io.path_builder import list_run_dirs
+from function.io.event_saver import EVENT_LOG_FILENAME
+from function.io.frame_saver import FRAME_LOG_FILENAME
+from function.io.path_builder import build_trial_frame_dir, list_run_dirs
 from function.io.session_saver import SESSION_INFO_FILENAME
 from function.io.trial_saver import TRIALS_FILENAME
 
@@ -168,6 +185,80 @@ def validate_stimulus_order(session_dir: Path, session_info: Dict, current_ids: 
     return level
 
 
+# ─── Prior stimulus exposure ─────────────────────────────────────────────────
+
+EXPOSURE_NONE, EXPOSURE_PARTIAL, EXPOSURE_FULL, EXPOSURE_UNKNOWN = (
+    "none", "partial", "full", "unknown",
+)
+
+
+def read_video_events(event_log_path: Path) -> Optional[Dict[int, set]]:
+    """{trial: {"VIDEO_ONSET", "VIDEO_OFFSET", ...}} or None if the log is unusable."""
+    if not event_log_path.exists():
+        return None
+    try:
+        with open(event_log_path, newline="", encoding="utf-8") as f:
+            reader = csv.DictReader(f)
+            if not {"trial_id", "event"} <= set(reader.fieldnames or ()):
+                return None
+            events: Dict[int, set] = {}
+            for row in reader:
+                if row["event"] in ("VIDEO_ONSET", "VIDEO_OFFSET") and row["trial_id"]:
+                    events.setdefault(int(float(row["trial_id"])), set()).add(row["event"])
+            return events
+    except (OSError, ValueError, csv.Error, KeyError, TypeError):
+        return None
+
+
+def run_first_trial(run_dir: Path, session_dir: Path) -> Optional[int]:
+    """First trial a run could have presented; None if the run presented nothing."""
+    if run_dir == session_dir:
+        return 1
+    info_path = run_dir / SESSION_INFO_FILENAME
+    if not info_path.exists():
+        return None
+    try:
+        with open(info_path, encoding="utf-8") as f:
+            return int(json.load(f).get("start_trial", 1))
+    except (OSError, ValueError, TypeError):
+        return 1  # unreadable: assume it could have reached any trial
+
+
+def classify_prior_exposure(session_dir: Path, trials: List[int],
+                            completed_trials: Dict[int, Dict]) -> Dict[int, Tuple[str, str]]:
+    """{trial: (status, evidence)} for each trial in *trials*. Read-only."""
+    runs = []
+    for d in run_output_dirs(session_dir):
+        first = run_first_trial(d, session_dir)
+        if first is not None:
+            runs.append((d, first, read_video_events(d / EVENT_LOG_FILENAME)))
+
+    result: Dict[int, Tuple[str, str]] = {}
+    for t in trials:
+        if t in completed_trials:
+            result[t] = (EXPOSURE_FULL, f"trials.csv in {completed_trials[t]['_run_dir']}")
+            continue
+        seen, frame_log_dir, unverifiable = set(), None, []
+        for d, first, events in runs:
+            if (build_trial_frame_dir(d, t) / FRAME_LOG_FILENAME).exists():
+                frame_log_dir = d
+            if events is not None:
+                seen |= events.get(t, set())
+            elif first <= t:
+                unverifiable.append(d)
+        if "VIDEO_OFFSET" in seen or frame_log_dir is not None:
+            src = f"frame log in {frame_log_dir}" if frame_log_dir else "VIDEO_OFFSET in event log"
+            result[t] = (EXPOSURE_FULL, src)
+        elif "VIDEO_ONSET" in seen:
+            result[t] = (EXPOSURE_PARTIAL, "VIDEO_ONSET without VIDEO_OFFSET in event log")
+        elif unverifiable:
+            result[t] = (EXPOSURE_UNKNOWN, "missing or unreadable event_log.csv in "
+                         + ", ".join(str(d) for d in unverifiable))
+        else:
+            result[t] = (EXPOSURE_NONE, "no VIDEO_ONSET in any run's event log")
+    return result
+
+
 # ─── Planning ────────────────────────────────────────────────────────────────
 
 def plan_resume(session_dir: Path, current_ids: List[str], *, start_trial: int,
@@ -213,6 +304,7 @@ def plan_resume(session_dir: Path, current_ids: List[str], *, start_trial: int,
         )
 
     anchor_completed = is_anchor_completed(session_dir, completed)
+    exposure = classify_prior_exposure(session_dir, skipped + [start_trial], completed)
     return {
         "start_trial": start_trial,
         "last_completed_trial": last_completed,
@@ -225,6 +317,9 @@ def plan_resume(session_dir: Path, current_ids: List[str], *, start_trial: int,
         "anchor_completed_before_resume": anchor_completed,
         "resume_anchor_setting": resume_anchor,
         "run_anchor": resume_anchor or not anchor_completed,
+        # str keys: written as-is to session_info.json
+        "prior_exposure": {str(t): s for t, (s, _) in exposure.items()},
+        "prior_exposure_evidence": {str(t): e for t, (_, e) in exposure.items()},
     }
 
 

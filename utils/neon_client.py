@@ -7,6 +7,8 @@ Public API
 ----------
     NeonEventClient   — connects to Neon Companion and sends timestamped events
     NullNeonClient    — no-op drop-in used when USE_NEON=False
+    session_start_event(subject_id, session_id, run_label=None)
+    session_end_event(run_label=None)
     section_start_events(trial_index, segment_label, first=False)
     section_end_events(trial_index, outcome)
     save_neon_event_log(save_dir, event_log)
@@ -114,6 +116,7 @@ class NeonEventClient:
         discovery_timeout_s: float = 10.0,
         retry_interval_s: float = 1.0,
         max_retries: int = 3,
+        run_label: Optional[str] = None,
     ):
         if not _PUPIL_AVAILABLE:
             raise RuntimeError(
@@ -128,6 +131,7 @@ class NeonEventClient:
         self.subject_id:   str            = subject_id
         self.session_id:   str            = session_id
         self.recording_id: Optional[str]  = None
+        self.run_label:    Optional[str]  = run_label   # e.g. "run-2" for resumed runs
         self.event_log:    List[Dict]     = []
 
         self._retry_interval_s = retry_interval_s
@@ -179,7 +183,7 @@ class NeonEventClient:
         self.recording_id = str(recording_id)
         print(f"[Neon] Recording ID: {self.recording_id}")
         self.enqueue_events(
-            f"SESSION_START_{self.subject_id}_{self.session_id}",
+            session_start_event(self.subject_id, self.session_id, self.run_label),
             metadata={"task_type": "session"},
         )
         return self.recording_id
@@ -326,7 +330,7 @@ class NeonEventClient:
         Returns True if all events were flushed within *flush_timeout_s*.
         Call this in a finally block so it also runs on abort.
         """
-        self.enqueue_events("SESSION_END", metadata={"task_type": "session"})
+        self.enqueue_events(session_end_event(self.run_label), metadata={"task_type": "session"})
         try:
             self._q.join()
             flushed = True
@@ -346,6 +350,7 @@ class NullNeonClient:
         self.subject_id:   str           = ""
         self.session_id:   str           = ""
         self.recording_id: Optional[str] = None
+        self.run_label:    Optional[str] = kwargs.get("run_label")
         self.event_log:    List[Dict]    = []
 
     def start_session(self) -> Optional[str]:
@@ -359,6 +364,32 @@ class NullNeonClient:
 
     def close(self, flush_timeout_s: float = 5.0) -> bool:
         return True
+
+
+# ─── Session event name helpers ───────────────────────────────────────────────
+
+def session_start_event(subject_id: str, session_id: str,
+                        run_label: Optional[str] = None) -> str:
+    """SESSION_START marker; resumed runs append the run label.
+
+    Example
+    -------
+    session_start_event("1204", "1")           → "SESSION_START_1204_1"
+    session_start_event("1204", "1", "run-2")  → "SESSION_START_1204_1_run-2"
+    """
+    name = f"SESSION_START_{subject_id}_{session_id}"
+    return f"{name}_{run_label}" if run_label else name
+
+
+def session_end_event(run_label: Optional[str] = None) -> str:
+    """SESSION_END marker, suffixed like session_start_event.
+
+    Example
+    -------
+    session_end_event()         → "SESSION_END"
+    session_end_event("run-2")  → "SESSION_END_run-2"
+    """
+    return f"SESSION_END_{run_label}" if run_label else "SESSION_END"
 
 
 # ─── Section event name helpers ───────────────────────────────────────────────
